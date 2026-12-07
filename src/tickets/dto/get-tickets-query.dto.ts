@@ -1,7 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsEnum, IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
-import { TicketStatus } from '../entities/ticket-status.enum.js';
+import { IsEnum, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { TicketPriority, TicketStatus } from '../entities/ticket-status.enum.js';
 
 export class GetTicketsQueryDto {
   @ApiPropertyOptional({ example: 1, default: 1, minimum: 1 })
@@ -21,7 +21,7 @@ export class GetTicketsQueryDto {
 
   @ApiPropertyOptional({
     enum: ['createdAt', 'updatedAt', 'title', 'status', 'priority'],
-    default: 'createdAt',
+    default: 'createdAt'
   })
   @IsOptional()
   @IsIn(['createdAt', 'updatedAt', 'title', 'status', 'priority'])
@@ -29,7 +29,7 @@ export class GetTicketsQueryDto {
 
   @ApiPropertyOptional({
     enum: ['ASC', 'DESC'],
-    default: 'DESC',
+    default: 'DESC'
   })
   @IsOptional()
   @IsIn(['ASC', 'DESC'])
@@ -37,10 +37,26 @@ export class GetTicketsQueryDto {
 
   @ApiPropertyOptional({
     enum: TicketStatus,
-    description: 'Filter tickets by status',
+    description: 'Filter tickets by status'
   })
   @IsOptional()
   @IsEnum(TicketStatus)
   status?: TicketStatus;
-}
 
+  @ApiPropertyOptional({
+    enum: TicketPriority,
+    description: 'Filter tickets by priority'
+  })
+  @IsOptional()
+  @IsEnum(TicketPriority)
+  priority?: TicketPriority;
+
+  @ApiPropertyOptional({
+    example: 'VPN',
+    description: 'Search tickets by title'
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  search?: string;
+}
