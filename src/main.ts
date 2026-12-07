@@ -10,6 +10,7 @@ async function bootstrap() {
   const configService = app.get(ConfigService);
 
   const isProd = configService.get<string>('NODE_ENV') === 'production';
+  const port = configService.get<number>('PORT') ?? 3000;
 
   if (isProd) {
     app.getHttpAdapter().getInstance().set('trust proxy', 1);
@@ -46,19 +47,54 @@ async function bootstrap() {
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Support Ticket Management System API')
-    .setDescription('Authentication and user management API')
+    .setDescription(
+      [
+        'REST API for the Support Ticket Management System with session-based authentication and role-based authorization (`USER` and `ADMIN`).',
+        '',
+        '**Authentication:** Register (`POST /auth/register`) or log in (`POST /auth/login`) to receive an `HttpOnly` `sid` session cookie.',
+        '**Ticket Statuses:** `Open`, `In Progress`, `Resolved`.',
+        '**OpenAPI JSON:** Available at `/api/docs/json` (and `/api/docs-json`).',
+      ].join('\n'),
+    )
     .setVersion('1.0')
-    .addCookieAuth('sid')
+    .setExternalDoc('OpenAPI JSON Specification', '/api/docs/json')
+    .addServer(`http://localhost:${port}`, 'Local Server')
+    .addTag('App', 'Health check')
+    .addTag('Auth', 'Session registration, login, and logout')
+    .addTag('Users', 'Admin user management')
+    .addTag('Tickets', 'User and admin support ticket dashboard endpoints')
+    .addCookieAuth('sid', {
+      type: 'apiKey',
+      in: 'cookie',
+      name: 'sid',
+      description: 'Session cookie set automatically by /auth/register or /auth/login',
+    })
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);
+
   SwaggerModule.setup('api/docs', app, document, {
+    customSiteTitle: 'Support Ticket Management System - Swagger UI',
+    jsonDocumentUrl: 'api/docs/json',
+    yamlDocumentUrl: 'api/docs/yaml',
+    swaggerUrl: '/api/docs/json',
+    explorer: true,
     swaggerOptions: {
       withCredentials: true,
+      persistAuthorization: true,
+      displayRequestDuration: true,
+      docExpansion: 'list',
+      filter: true,
+      defaultModelsExpandDepth: 1,
+      defaultModelExpandDepth: 1,
     },
   });
 
-  await app.listen(configService.get<number>('PORT') ?? 3000);
+  app.getHttpAdapter().get('/api/docs-json', (_req, res) => {
+    res.type('application/json').send(JSON.stringify(document));
+  });
+
+  await app.listen(port);
 }
 
 await bootstrap();
