@@ -6,6 +6,7 @@ import { AuthorizationModule } from '@nestjs/authorization';
 import { z } from 'zod';
 import { UsersModule } from './users/users.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { TicketsModule } from './tickets/tickets.module.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 
@@ -22,7 +23,9 @@ const envSchema = z.object({
   DB_NAME: z.string().min(1),
   ADMIN_EMAIL: z.string().email().optional(),
   ADMIN_PASSWORD: z.string().min(6).optional(),
+  SESSION_SECRET: z.string().min(1),
 });
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -46,28 +49,11 @@ const envSchema = z.object({
       }),
     }),
 
-    AuthenticationModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService) => {
-        const isProd = configService.get<string>('NODE_ENV') === 'production';
-        return {
-          session: {
-            cookieName: 'sid',
-            secret: configService.getOrThrow<string>('SESSION_SECRET'),
-            cookie: {
-              secure: isProd,
-              sameSite: 'lax',
-            },
-            trustedOrigins: [configService.get<string>('FRONTEND_URL') ?? 'http://localhost:3001'],
-          },
-        };
-      },
-    }),
-
+    AuthenticationModule.forRoot(),
     AuthorizationModule.forRoot(),
     UsersModule,
     AuthModule,
+    TicketsModule,
   ],
 
   controllers: [AppController],
