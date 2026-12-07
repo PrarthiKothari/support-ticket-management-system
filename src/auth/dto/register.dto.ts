@@ -3,7 +3,7 @@ import { IsEmail, IsNotEmpty, IsString, Matches, MaxLength, MinLength } from 'cl
 
 export class RegisterDto {
   @ApiProperty({
-    example: 'Prarthi Kothari',
+    example: 'John Doe',
     description: 'Full name of the user',
     maxLength: 100,
   })
@@ -13,14 +13,14 @@ export class RegisterDto {
   name: string;
 
   @ApiProperty({
-    example: 'prarthi@gmail.com',
+    example: 'john.doe@example.com',
     description: 'Unique email address',
   })
   @IsEmail({}, { message: 'Please enter a valid email address' })
   email: string;
 
   @ApiProperty({
-    example: 'Pk@123456789',
+    example: 'Password@123',
     description: 'Password (minimum 8 characters)',
     minLength: 8,
     maxLength: 72,

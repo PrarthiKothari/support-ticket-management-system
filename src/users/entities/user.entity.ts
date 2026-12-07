@@ -8,11 +8,11 @@ export class User {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ApiProperty({ example: 'Prarthi Kothari' })
+  @ApiProperty({ example: 'John Doe' })
   @Column({ type: 'varchar', length: 100 })
   name: string;
 
-  @ApiProperty({ example: 'prarthi@gmail.com' })
+  @ApiProperty({ example: 'john.doe@example.com' })
   @Column({ type: 'varchar', unique: true })
   email: string;
 
