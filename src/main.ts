@@ -4,10 +4,12 @@ import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import session from 'express-session';
 import { AppModule } from './app.module.js';
+import { TypeOrmSessionStore } from './auth/session.store.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
+  const sessionStore = app.get(TypeOrmSessionStore);
 
   const isProd = configService.get<string>('NODE_ENV') === 'production';
   const port = configService.get<number>('PORT') ?? 3000;
@@ -26,6 +28,7 @@ async function bootstrap() {
     session({
       name: 'sid',
       secret: configService.getOrThrow<string>('SESSION_SECRET'),
+      store: sessionStore,
       resave: false,
       saveUninitialized: false,
       cookie: {

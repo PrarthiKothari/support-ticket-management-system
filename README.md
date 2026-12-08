@@ -47,6 +47,9 @@ src/
 │   ├── auth.module.ts
 │   ├── auth.service.ts             # Password hashing/verification & user sanitization
 │   ├── session-auth.provider.ts    # Bridges express-session userId to @nestjs/authentication
+│   ├── session.store.ts            # TypeORM PostgreSQL store for express-session
+│   ├── entities/
+│   │   └── session.entity.ts       # sessions table entity
 │   └── dto/
 │       ├── login.dto.ts
 │       └── register.dto.ts
@@ -289,11 +292,10 @@ Because Swagger UI is configured with `withCredentials: true`, executing `POST /
 
 The following improvements are planned for future versions of the project:
 
-1. **Persistent Session Management:** Replace the default in-memory session store with a persistent solution to maintain sessions across server restarts and support multiple server instances.
-2. **Improved Test Coverage:** Add proper unit test mocks and update E2E tests to match the current API responses.
-3. **User Account Management:** Add endpoints for viewing and updating user profiles, password resets, and email verification.
-4. **Additional Ticket Features:** Extend ticket management with comments, file attachments, assignee support, and options to view or restore deleted tickets.
-5. **Security Improvements:** Introduce rate limiting for authentication routes to help prevent abuse and brute-force login attempts.
+1. **Improved Test Coverage:** Add proper unit test mocks and update E2E tests to match the current API responses.
+2. **User Account Management:** Add endpoints for viewing and updating user profiles, password resets, and email verification.
+3. **Additional Ticket Features:** Extend ticket management with comments, file attachments, assignee support, and options to view or restore deleted tickets.
+4. **Security Improvements:** Introduce rate limiting for authentication routes to help prevent abuse and brute-force login attempts.
 
 ---
 
